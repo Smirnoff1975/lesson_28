@@ -130,6 +130,105 @@ office2Server
 
 <img width="689" height="844" alt="image" src="https://github.com/user-attachments/assets/093ac502-5e66-461e-b556-e2f6dfdffa1b" />
 
-Знак облака означает сеть, которую необходимо будет настроить на сервере, значки роутеров и серверов означают хосты, которые нам нужно будет создать. 
+Знак облака означает сеть, которую необходимо будет настроить на сервере, значки роутеров и серверов означают хосты, которые нам нужно будет создать.
+На схеме, мы сразу можем увидеть, что нам потребуется создать дополнительно 2 сети (на схеме обозначены полужирными фиолетовыми линиями):
+Для соединения office1Router c centralRouter 
+Для соединения office2Router c centralRouter 
+
+На основании этой схемы мы получаем готовый список серверов.
+
+<table>
+  <tr>
+    <td rowspan="2">Borg</td>
+    <td>бэкапы</td>
+  </tr>
+  <tr>
+    <td>prune, keep-политики</td>
+  </tr>
+  <tr>
+    <td>Netplan</td>
+    <td>сеть</td>
+  </tr>
+</table>
+
+<table border="1">
+  <tr>
+    <th rowspan="2" style="font-weight: bold;">Инструмент</th>
+    <th colspan="2" style="font-weight: bold;">Назначение</th>
+  </tr>
+  <tr>
+    <th>Резервное копирование</th>
+    <th>Сеть</th>
+  </tr>
+  <tr>
+    <td>Borg</td>
+    <td>backup, prune</td>
+    <td>—</td>
+  </tr>
+  <tr>
+    <td>Ansible</td>
+    <td>—</td>
+    <td>inventory, playbook</td>
+  </tr>
+</table>
+
+
+<table border="1">
+  <tr>
+    <th style="font-weight: bold;">Server</th>
+    <th style="font-weight: bold;">IP and Bitmask</th>
+  </tr>
+  <tr>
+    <td rowspan=2>inetRouter</td>
+    <td>Default-NAT address VirtualBox</td>
+  </tr>
+  <tr>
+    <td>192.168.255.1/30</td>
+  </tr>
+  <tr>
+    <td rowspan=6>centralRouter</td>
+    <td>192.168.255.2/30</td>
+  </tr>
+  <tr>
+    <td>192.168.0.1/28</td>
+  </tr>
+  <tr>
+    <td>192.168.0.33/28</td>
+  </tr>
+  <tr>
+    <td>192.168.0.65/26</td>
+  </tr>
+  <tr>
+    <td>192.168.255.9/30</td>
+  </tr>
+  <tr>
+    <td>192.168.255.5/30</td>
+  </tr>
+  <tr>
+    <td>centralServer</td>
+    <td>192.168.0.2/28</td>
+  </tr>
+</table>
+
+
+
+
+office1Router
+192.168.255.10/30
+192.168.2.1/26
+192.168.2.65/26
+192.168.2.129/26
+192.168.2.193/26
+office1Server
+192.168.2.130/26
+office2Router
+192.168.255.6/30
+192.168.1.1/26
+192.168.1.129/26
+192.168.1.193/26
+office2Server
+192.168.1.2/26
+
+
 
 
