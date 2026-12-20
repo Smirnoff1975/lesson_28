@@ -128,6 +128,8 @@ office2Server
 
 Изучив таблицу топологии сети и Vagrant-стенд из задания, мы можем построить полную схему сети:
 
-<img width="483" height="617" alt="image" src="https://github.com/user-attachments/assets/79110643-91f8-458e-a914-0f45e67d1f63" />
+<img width="689" height="844" alt="image" src="https://github.com/user-attachments/assets/093ac502-5e66-461e-b556-e2f6dfdffa1b" />
+
+Знак облака означает сеть, которую необходимо будет настроить на сервере, значки роутеров и серверов означают хосты, которые нам нужно будет создать. 
 
 
