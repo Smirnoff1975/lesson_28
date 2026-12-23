@@ -233,7 +233,7 @@ office2Server
 
 **inetRouter**
 
-Итак. Подключаемся, проверяем, отключаем файервол.
+Подключаемся, проверяем, отключаем файервол.
 ```
 root@inetRouter:/etc/netplan#
 root@inetRouter:/etc/netplan#
@@ -798,6 +798,8 @@ root@office1Router:/etc/netplan#
 
 Здесь прописал маршрут по умолчанию, прописал на интерфейсе dns в nameservers (на листинге нет), установил traceroute и провел проверку.
 
+<img width="798" height="819" alt="image" src="https://github.com/user-attachments/assets/968411c5-41e2-4fc5-a55e-7e14ce2b7972" />
+
 ```
 vagrant@office1Server:~$ sudo -i
 root@office1Server:~# cd /etc/netplan/
@@ -1078,3 +1080,160 @@ rtt min/avg/max/mdev = 51.938/52.388/52.838/0.450 ms
 root@office2Server:/etc/netplan#
 
 ```
+**Итоговые маршруты**
+
+**inetRouter**
+
+network:
+  version: 2
+  renderer: networkd
+  ethernets:
+    enp0s8:
+      addresses:
+      - 192.168.255.1/30
+      routes:
+      - to: 192.168.0.0/16
+        via: 192.168.255.2
+    enp0s19:
+      addresses:
+      - 192.168.57.10/24
+
+**centralRouter**
+
+network:
+  version: 2
+  renderer: networkd
+  ethernets:
+    enp0s8:
+      addresses:
+      - 192.168.255.2/30
+      routes:
+      - to: default
+        via: 192.168.255.1
+    enp0s9:
+      addresses:
+      - 192.168.0.1/28
+    enp0s10:
+      addresses:
+      - 192.168.0.33/28
+    enp0s16:
+      addresses:
+      - 192.168.0.65/26
+    enp0s17:
+      addresses:
+      - 192.168.255.9/30
+      routes:
+      - to: 192.168.2.0/24
+        via: 192.168.255.10
+    enp0s18:
+      addresses:
+      - 192.168.255.5/30
+      routes:
+      - to: 192.168.1.0/24
+        via: 192.168.255.6
+    enp0s19:
+      addresses:
+      - 192.168.57.11/24
+
+**centralServer**
+
+network:
+  version: 2
+  renderer: networkd
+  ethernets:
+    enp0s8:
+      addresses:
+      - 192.168.0.2/28
+      routes:
+      - to: default
+        via: 192.168.0.1
+    enp0s19:
+      addresses:
+      - 192.168.57.12/24
+
+**office1Router**
+
+network:
+  version: 2
+  renderer: networkd
+  ethernets:
+    enp0s8:
+      addresses:
+      - 192.168.255.10/30
+      routes:
+      - to: default
+        via: 192.168.255.9
+    enp0s9:
+      addresses:
+      - 192.168.2.1/26
+    enp0s10:
+      addresses:
+      - 192.168.2.65/26
+    enp0s16:
+      addresses:
+      - 192.168.2.129/26
+    enp0s17:
+      addresses:
+      - 192.168.2.193/26
+    enp0s19:
+      addresses:
+      - 192.168.57.20/24
+
+**office1Server**
+
+network:
+  version: 2
+  renderer: networkd
+  ethernets:
+    enp0s8:
+      addresses:
+      - 192.168.2.130/26
+      routes:
+      - to: default
+        via: 192.168.2.129
+    enp0s19:
+      addresses:
+      - 192.168.57.21/24
+
+
+**office2Router**
+
+network:
+  version: 2
+  renderer: networkd
+  ethernets:
+    enp0s8:
+      addresses:
+      - 192.168.255.6/30
+      routes:
+      - to: default
+        via: 192.168.255.5
+    enp0s9:
+      addresses:
+      - 192.168.1.1/25
+    enp0s10:
+      addresses:
+      - 192.168.1.129/26
+    enp0s16:
+      addresses:
+      - 192.168.1.193/26
+    enp0s19:
+      addresses:
+      - 192.168.57.30/24
+
+
+**office2Server**
+
+network:
+  version: 2
+  renderer: networkd
+  ethernets:
+    enp0s8:
+      addresses:
+      - 192.168.1.2/25
+      routes:
+      - to: default
+        via: 192.168.1.1
+    enp0s19:
+      addresses:
+      - 192.168.57.31/24
