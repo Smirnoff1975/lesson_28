@@ -1084,6 +1084,7 @@ root@office2Server:/etc/netplan#
 
 **inetRouter**
 
+```
 network:
   version: 2
   renderer: networkd
@@ -1097,9 +1098,11 @@ network:
     enp0s19:
       addresses:
       - 192.168.57.10/24
+```
 
 **centralRouter**
 
+```
 network:
   version: 2
   renderer: networkd
@@ -1134,9 +1137,11 @@ network:
     enp0s19:
       addresses:
       - 192.168.57.11/24
+```
 
 **centralServer**
 
+```
 network:
   version: 2
   renderer: networkd
@@ -1150,9 +1155,11 @@ network:
     enp0s19:
       addresses:
       - 192.168.57.12/24
+```
 
 **office1Router**
 
+```
 network:
   version: 2
   renderer: networkd
@@ -1178,9 +1185,11 @@ network:
     enp0s19:
       addresses:
       - 192.168.57.20/24
+```
 
 **office1Server**
 
+```
 network:
   version: 2
   renderer: networkd
@@ -1194,10 +1203,11 @@ network:
     enp0s19:
       addresses:
       - 192.168.57.21/24
-
+```
 
 **office2Router**
 
+```
 network:
   version: 2
   renderer: networkd
@@ -1220,10 +1230,11 @@ network:
     enp0s19:
       addresses:
       - 192.168.57.30/24
-
+```
 
 **office2Server**
 
+```
 network:
   version: 2
   renderer: networkd
@@ -1237,3 +1248,4 @@ network:
     enp0s19:
       addresses:
       - 192.168.57.31/24
+```
