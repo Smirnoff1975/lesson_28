@@ -475,3 +475,637 @@ rtt min/avg/max/mdev = 51.439/51.439/51.439/0.000 ms
 root@inetRouter:/etc/netplan#
 
 ```
+
+**centralRouter**
+
+```
+
+vagrant@centralRouter:~$ sudo -i
+root@centralRouter:~#
+root@centralRouter:~#
+root@centralRouter:~#
+root@centralRouter:~# cd /etc/netplan/
+root@centralRouter:/etc/netplan# ls
+50-cloud-init.yaml  50-vagrant.yaml
+root@centralRouter:/etc/netplan# nano 50-vagrant.yaml
+root@centralRouter:/etc/netplan# nano 50-cloud-init.yaml
+root@centralRouter:/etc/netplan# netplan try
+Do you want to keep these settings?
+
+
+Press ENTER before the timeout to accept the new configuration
+
+
+Changes will revert in  91 seconds
+Configuration accepted.
+root@centralRouter:/etc/netplan# ping 8.8.8.8
+PING 8.8.8.8 (8.8.8.8) 56(84) bytes of data.
+From 10.0.2.15 icmp_seq=1 Destination Host Unreachable
+From 10.0.2.15 icmp_seq=2 Destination Host Unreachable
+From 10.0.2.15 icmp_seq=3 Destination Host Unreachable
+^C
+--- 8.8.8.8 ping statistics ---
+5 packets transmitted, 0 received, +3 errors, 100% packet loss, time 4080ms
+pipe 4
+root@centralRouter:/etc/netplan# echo "net.ipv4.conf.all.forwarding = 1" >> /etc/sysctl.conf
+root@centralRouter:/etc/netplan# sysctl -p
+net.ipv4.conf.all.forwarding = 1
+root@centralRouter:/etc/netplan# sysctl net.ipv4.conf.all.forwarding
+net.ipv4.conf.all.forwarding = 1
+root@centralRouter:/etc/netplan# nano 50-vagrant.yaml
+root@centralRouter:/etc/netplan# cat 50-vagrant.yaml
+---
+network:
+  version: 2
+  renderer: networkd
+  ethernets:
+    enp0s8:
+      addresses:
+      - 192.168.255.2/30
+    enp0s9:
+      addresses:
+      - 192.168.0.1/28
+    enp0s10:
+      addresses:
+      - 192.168.0.33/28
+    enp0s16:
+      addresses:
+      - 192.168.0.65/26
+    enp0s17:
+      addresses:
+      - 192.168.255.9/30
+      routes:
+      - to: 192.168.2.0/24
+        via: 192.168.255.10
+    enp0s18:
+      addresses:
+      - 192.168.255.5/30
+      routes:
+      - to: 192.168.1.0/24
+        via: 192.168.255.6
+    enp0s19:
+      addresses:
+      - 192.168.57.11/24
+root@centralRouter:/etc/netplan# netplan try
+Do you want to keep these settings?
+
+
+Press ENTER before the timeout to accept the new configuration
+
+
+Changes will revert in 119 seconds
+Configuration accepted.
+root@centralRouter:/etc/netplan#
+
+
+Last login: Tue Dec 22 11:33:07 2026 from 10.0.2.2
+vagrant@centralRouter:~$ ping 8.8.8.8
+ping: connect: Network is unreachable
+vagrant@centralRouter:~$ ip r
+10.0.2.0/24 dev enp0s3 proto kernel scope link src 10.0.2.15
+192.168.0.0/28 dev enp0s9 proto kernel scope link src 192.168.0.1
+192.168.0.32/28 dev enp0s10 proto kernel scope link src 192.168.0.33
+192.168.0.64/26 dev enp0s16 proto kernel scope link src 192.168.0.65
+192.168.57.0/24 dev enp0s19 proto kernel scope link src 192.168.57.11
+192.168.255.0/30 dev enp0s8 proto kernel scope link src 192.168.255.2
+192.168.255.4/30 dev enp0s18 proto kernel scope link src 192.168.255.5
+192.168.255.8/30 dev enp0s17 proto kernel scope link src 192.168.255.9
+vagrant@centralRouter:~$ sudo -i
+root@centralRouter:~# cd /etc/netplan
+root@centralRouter:/etc/netplan# ls
+50-vagrant.yaml  60-nat-static.yaml
+root@centralRouter:/etc/netplan# nano 50-vagrant.yaml
+root@centralRouter:/etc/netplan# sysctl net.ipv4.ip_forward
+net.ipv4.ip_forward = 1
+root@centralRouter:/etc/netplan# ping 8.8.8.8
+PING 8.8.8.8 (8.8.8.8) 56(84) bytes of data.
+64 bytes from 8.8.8.8: icmp_seq=1 ttl=62 time=52.2 ms
+64 bytes from 8.8.8.8: icmp_seq=2 ttl=62 time=51.5 ms
+^C
+--- 8.8.8.8 ping statistics ---
+2 packets transmitted, 2 received, 0% packet loss, time 1002ms
+rtt min/avg/max/mdev = 51.522/51.866/52.211/0.344 ms
+root@centralRouter:/etc/netplan# cat 50-vagrant.yaml
+---
+network:
+  version: 2
+  renderer: networkd
+  ethernets:
+    enp0s8:
+      addresses:
+      - 192.168.255.2/30
+      routes:
+      - to: default
+        via: 192.168.255.1
+    enp0s9:
+      addresses:
+      - 192.168.0.1/28
+    enp0s10:
+      addresses:
+      - 192.168.0.33/28
+    enp0s16:
+      addresses:
+      - 192.168.0.65/26
+    enp0s17:
+      addresses:
+      - 192.168.255.9/30
+    enp0s18:
+      addresses:
+      - 192.168.255.5/30
+    enp0s19:
+      addresses:
+      - 192.168.57.11/24
+root@centralRouter:/etc/netplan# nano 50-vagrant.yaml
+root@centralRouter:/etc/netplan# cat 50-vagrant.yaml
+---
+network:
+  version: 2
+  renderer: networkd
+  ethernets:
+    enp0s8:
+      addresses:
+      - 192.168.255.2/30
+      routes:
+      - to: default
+        via: 192.168.255.1
+    enp0s9:
+      addresses:
+      - 192.168.0.1/28
+    enp0s10:
+      addresses:
+      - 192.168.0.33/28
+    enp0s16:
+      addresses:
+      - 192.168.0.65/26
+    enp0s17:
+      addresses:
+      - 192.168.255.9/30
+      routes:
+      - to: 192.168.2.0/24
+        via: 192.168.255.10
+    enp0s18:
+      addresses:
+      - 192.168.255.5/30
+      routes:
+      - to: 192.168.1.0/24
+        via: 192.168.255.6
+    enp0s19:
+      addresses:
+      - 192.168.57.11/24
+root@centralRouter:/etc/netplan# netplan apply
+root@centralRouter:/etc/netplan#
+root@centralRouter:/etc/netplan#
+root@centralRouter:/etc/netplan# ping 8.8.8.8
+PING 8.8.8.8 (8.8.8.8) 56(84) bytes of data.
+64 bytes from 8.8.8.8: icmp_seq=1 ttl=62 time=52.0 ms
+64 bytes from 8.8.8.8: icmp_seq=2 ttl=62 time=51.7 ms
+^C
+--- 8.8.8.8 ping statistics ---
+2 packets transmitted, 2 received, 0% packet loss, time 1001ms
+rtt min/avg/max/mdev = 51.744/51.886/52.029/0.142 ms
+root@centralRouter:/etc/netplan#
+```
+
+**centralServer**
+
+```
+
+Last login: Wed Dec 23 08:47:19 2026 from 10.0.2.2
+vagrant@centralServer:~$ ping 8.8.8.8
+ping: connect: Network is unreachable
+vagrant@centralServer:~$
+vagrant@centralServer:~$ sudo -i
+root@centralServer:~# cd /etc/netplan
+root@centralServer:/etc/netplan# sysctl net.ipv4.ip_forward
+net.ipv4.ip_forward = 0
+root@centralServer:/etc/netplan# nano 50-vagrant.yaml
+root@centralServer:/etc/netplan# cat 50-vagrant.yaml
+---
+network:
+  version: 2
+  renderer: networkd
+  ethernets:
+    enp0s8:
+      addresses:
+      - 192.168.0.2/28
+      routes:
+      - to: default
+        via: 192.168.0.1
+    enp0s19:
+      addresses:
+      - 192.168.57.12/24
+root@centralServer:/etc/netplan# netplan try
+Do you want to keep these settings?
+
+
+Press ENTER before the timeout to accept the new configuration
+
+
+Changes will revert in 118 seconds
+Configuration accepted.
+root@centralServer:/etc/netplan# ping 8.8.8.8
+PING 8.8.8.8 (8.8.8.8) 56(84) bytes of data.
+64 bytes from 8.8.8.8: icmp_seq=1 ttl=60 time=53.5 ms
+64 bytes from 8.8.8.8: icmp_seq=2 ttl=60 time=51.6 ms
+^C
+--- 8.8.8.8 ping statistics ---
+2 packets transmitted, 2 received, 0% packet loss, time 1000ms
+rtt min/avg/max/mdev = 51.602/52.556/53.511/0.954 ms
+root@centralServer:/etc/netplan#
+```
+
+**office1Router**
+```
+E:\Vagrant\arcnet>vagrant ssh office1Router
+Welcome to Ubuntu 22.04.2 LTS (GNU/Linux 5.15.0-71-generic x86_64)
+
+
+
+ * Documentation:  https://help.ubuntu.com
+ * Management:     https://landscape.canonical.com
+ * Support:        https://ubuntu.com/advantage
+
+  System information as of Tue Dec 22 19:56:45 UTC 2026
+
+  System load:              0.00390625
+  Usage of /:               5.2% of 38.70GB
+  Memory usage:             26%
+  Swap usage:               0%
+  Processes:                89
+  Users logged in:          0
+  IPv4 address for enp0s10: 192.168.2.65
+  IPv4 address for enp0s16: 192.168.2.129
+  IPv4 address for enp0s17: 192.168.2.193
+  IPv4 address for enp0s19: 192.168.57.20
+  IPv4 address for enp0s3:  10.0.2.15
+  IPv6 address for enp0s3:  fd17:625c:f037:2:44:a4ff:fe14:4581
+  IPv4 address for enp0s8:  192.168.255.10
+  IPv4 address for enp0s9:  192.168.2.1
+
+
+Expanded Security Maintenance for Applications is not enabled.
+
+290 updates can be applied immediately.
+212 of these updates are standard security updates.
+To see these additional updates run: apt list --upgradable
+
+Enable ESM Apps to receive additional future security updates.
+See https://ubuntu.com/esm or run: sudo pro status
+
+New release '24.04.5 LTS' available.
+Run 'do-release-upgrade' to upgrade to it.
+
+
+vagrant@office1Router:~$ sudo -i
+root@office1Router:~#
+root@office1Router:~#
+root@office1Router:~# cd /etc/netplan/
+root@office1Router:/etc/netplan# ls
+50-vagrant.yaml  60-nat-static.yaml
+root@office1Router:/etc/netplan# ip r
+10.0.2.0/24 dev enp0s3 proto kernel scope link src 10.0.2.15
+192.168.2.0/26 dev enp0s9 proto kernel scope link src 192.168.2.1
+192.168.2.64/26 dev enp0s10 proto kernel scope link src 192.168.2.65
+192.168.2.128/26 dev enp0s16 proto kernel scope link src 192.168.2.129
+192.168.2.192/26 dev enp0s17 proto kernel scope link src 192.168.2.193
+192.168.57.0/24 dev enp0s19 proto kernel scope link src 192.168.57.20
+192.168.255.8/30 dev enp0s8 proto kernel scope link src 192.168.255.10
+root@office1Router:/etc/netplan# echo "net.ipv4.conf.all.forwarding = 1" >> /etc/sysctl.conf
+root@office1Router:/etc/netplan# sysctl -p
+net.ipv4.conf.all.forwarding = 1
+root@office1Router:/etc/netplan# sysctl net.ipv4.conf.all.forwarding
+net.ipv4.conf.all.forwarding = 1
+root@office1Router:/etc/netplan# nano 50-vagrant.yaml
+root@office1Router:/etc/netplan# cat 50-vagrant.yaml
+---
+network:
+  version: 2
+  renderer: networkd
+  ethernets:
+    enp0s8:
+      addresses:
+      - 192.168.255.10/30
+      routes:
+      - to: default
+        via: 192.168.255.9
+    enp0s9:
+      addresses:
+      - 192.168.2.1/26
+    enp0s10:
+      addresses:
+      - 192.168.2.65/26
+    enp0s16:
+      addresses:
+      - 192.168.2.129/26
+    enp0s17:
+      addresses:
+      - 192.168.2.193/26
+    enp0s19:
+      addresses:
+      - 192.168.57.20/24
+root@office1Router:/etc/netplan# netplan try
+Do you want to keep these settings?
+
+
+Press ENTER before the timeout to accept the new configuration
+
+
+Changes will revert in 119 seconds
+Configuration accepted.
+root@office1Router:/etc/netplan#
+root@office1Router:/etc/netplan#
+root@office1Router:/etc/netplan# ping 8.8.8.8
+PING 8.8.8.8 (8.8.8.8) 56(84) bytes of data.
+64 bytes from 8.8.8.8: icmp_seq=1 ttl=60 time=52.7 ms
+64 bytes from 8.8.8.8: icmp_seq=2 ttl=60 time=51.5 ms
+^C
+--- 8.8.8.8 ping statistics ---
+2 packets transmitted, 2 received, 0% packet loss, time 1001ms
+rtt min/avg/max/mdev = 51.497/52.093/52.690/0.596 ms
+root@office1Router:/etc/netplan#
+
+```
+
+**office1Server**
+
+Здесь прописал маршрут по умолчанию, прописал на интерфейсе dns в nameservers (на листинге нет), установил traceroute и провел проверку.
+
+```
+vagrant@office1Server:~$ sudo -i
+root@office1Server:~# cd /etc/netplan/
+root@office1Server:/etc/netplan# ls
+50-vagrant.yaml  60-nat-static.yaml
+root@office1Server:/etc/netplan# ip r
+10.0.2.0/24 dev enp0s3 proto kernel scope link src 10.0.2.15
+192.168.2.128/26 dev enp0s8 proto kernel scope link src 192.168.2.130
+192.168.57.0/24 dev enp0s19 proto kernel scope link src 192.168.57.21
+root@office1Server:/etc/netplan#
+root@office1Server:/etc/netplan# nano 50-vagrant.yaml
+root@office1Server:/etc/netplan# cat 50-vagrant.yaml
+---
+network:
+  version: 2
+  renderer: networkd
+  ethernets:
+    enp0s8:
+      addresses:
+      - 192.168.2.130/26
+      routes:
+      - to: default
+        via: 192.168.2.129
+    enp0s19:
+      addresses:
+      - 192.168.57.21/24
+root@office1Server:/etc/netplan# ip r
+10.0.2.0/24 dev enp0s3 proto kernel scope link src 10.0.2.15
+192.168.2.128/26 dev enp0s8 proto kernel scope link src 192.168.2.130
+192.168.57.0/24 dev enp0s19 proto kernel scope link src 192.168.57.21
+root@office1Server:/etc/netplan# netplan apply
+root@office1Server:/etc/netplan# ip r
+default via 192.168.2.129 dev enp0s8 proto static
+10.0.2.0/24 dev enp0s3 proto kernel scope link src 10.0.2.15
+192.168.2.128/26 dev enp0s8 proto kernel scope link src 192.168.2.130
+192.168.57.0/24 dev enp0s19 proto kernel scope link src 192.168.57.21
+root@office1Server:/etc/netplan#
+root@office1Server:/etc/netplan# ping 8.8.8.8
+PING 8.8.8.8 (8.8.8.8) 56(84) bytes of data.
+64 bytes from 8.8.8.8: icmp_seq=1 ttl=58 time=52.9 ms
+64 bytes from 8.8.8.8: icmp_seq=2 ttl=58 time=52.2 ms
+^C
+--- 8.8.8.8 ping statistics ---
+2 packets transmitted, 2 received, 0% packet loss, time 1001ms
+rtt min/avg/max/mdev = 52.184/52.525/52.867/0.341 ms
+root@office1Server:/etc/netplan#
+
+
+
+Last login: Tue Dec 22 20:23:30 2026 from 10.0.2.2
+vagrant@office1Server:~$ sudo -i
+root@office1Server:~# traceroute
+Command 'traceroute' not found, but can be installed with:
+apt install traceroute            # version 1:2.1.0-2, or
+apt install inetutils-traceroute  # version 2:2.2-2ubuntu0.2
+root@office1Server:~# apt install traceroute
+Reading package lists... Done
+Building dependency tree... Done
+Reading state information... Done
+The following NEW packages will be installed:
+  traceroute
+0 upgraded, 1 newly installed, 0 to remove and 294 not upgraded.
+Need to get 45.4 kB of archives.
+After this operation, 152 kB of additional disk space will be used.
+Ign:1 http://archive.ubuntu.com/ubuntu jammy/universe amd64 traceroute amd64 1:2.1.0-2
+Ign:1 http://archive.ubuntu.com/ubuntu jammy/universe amd64 traceroute amd64 1:2.1.0-2
+Ign:1 http://archive.ubuntu.com/ubuntu jammy/universe amd64 traceroute amd64 1:2.1.0-2
+Err:1 http://archive.ubuntu.com/ubuntu jammy/universe amd64 traceroute amd64 1:2.1.0-2
+  Temporary failure resolving 'archive.ubuntu.com'
+E: Failed to fetch http://archive.ubuntu.com/ubuntu/pool/universe/t/traceroute/traceroute_2.1.0-2_amd64.deb  Temporary failure resolving 'archive.ubuntu.com'
+E: Unable to fetch some archives, maybe run apt-get update or try with --fix-missing?
+root@office1Server:~#
+root@office1Server:~#
+root@office1Server:~# cd /etc/netplan/
+root@office1Server:/etc/netplan# ls
+50-vagrant.yaml  60-nat-static.yaml
+root@office1Server:/etc/netplan# nano 50-vagrant.yaml
+root@office1Server:/etc/netplan# netplan try
+/etc/netplan/50-vagrant.yaml:12:19: Error in network definition: expected mapping (check indentation)
+      nameservers:
+                  ^
+root@office1Server:/etc/netplan# nano 50-vagrant.yaml
+root@office1Server:/etc/netplan# netplan try
+Do you want to keep these settings?
+
+
+Press ENTER before the timeout to accept the new configuration
+
+
+Changes will revert in 116 seconds
+Configuration accepted.
+root@office1Server:/etc/netplan# ping mail.ru
+PING mail.ru (90.156.232.4) 56(84) bytes of data.
+64 bytes from mail.ru (90.156.232.4): icmp_seq=1 ttl=58 time=93.9 ms
+^C
+--- mail.ru ping statistics ---
+2 packets transmitted, 1 received, 50% packet loss, time 1001ms
+rtt min/avg/max/mdev = 93.896/93.896/93.896/0.000 ms
+root@office1Server:/etc/netplan# apt install traceroute
+Reading package lists... Done
+Building dependency tree... Done
+Reading state information... Done
+The following NEW packages will be installed:
+  traceroute
+0 upgraded, 1 newly installed, 0 to remove and 294 not upgraded.
+Need to get 45.4 kB of archives.
+After this operation, 152 kB of additional disk space will be used.
+Get:1 http://archive.ubuntu.com/ubuntu jammy/universe amd64 traceroute amd64 1:2.1.0-2 [45.4 kB]
+Fetched 45.4 kB in 1s (65.9 kB/s)
+Selecting previously unselected package traceroute.
+(Reading database ... 93474 files and directories currently installed.)
+Preparing to unpack .../traceroute_1%3a2.1.0-2_amd64.deb ...
+Unpacking traceroute (1:2.1.0-2) ...
+Setting up traceroute (1:2.1.0-2) ...
+update-alternatives: using /usr/bin/traceroute.db to provide /usr/bin/traceroute (traceroute) in auto mode
+update-alternatives: using /usr/bin/traceroute6.db to provide /usr/bin/traceroute6 (traceroute6) in auto mode
+update-alternatives: using /usr/bin/lft.db to provide /usr/bin/lft (lft) in auto mode
+update-alternatives: using /usr/bin/traceproto.db to provide /usr/bin/traceproto (traceproto) in auto mode
+update-alternatives: using /usr/sbin/tcptraceroute.db to provide /usr/sbin/tcptraceroute (tcptraceroute) in auto mode
+Processing triggers for man-db (2.10.2-1) ...
+Scanning processes...
+Scanning linux images...
+
+Running kernel seems to be up-to-date.
+
+No services need to be restarted.
+
+No containers need to be restarted.
+
+No user sessions are running outdated binaries.
+
+No VM guests are running outdated hypervisor (qemu) binaries on this host.
+root@office1Server:/etc/netplan#
+root@office1Server:/etc/netplan#
+root@office1Server:/etc/netplan# traceroute 8.8.8.8
+traceroute to 8.8.8.8 (8.8.8.8), 30 hops max, 60 byte packets
+ 1  _gateway (192.168.2.129)  0.351 ms  0.382 ms  0.316 ms
+ 2  192.168.255.9 (192.168.255.9)  0.664 ms  0.639 ms  0.821 ms
+ 3  192.168.255.1 (192.168.255.1)  1.705 ms  1.596 ms  1.568 ms
+ 4  10.0.2.2 (10.0.2.2)  2.207 ms  2.443 ms  2.364 ms
+ 5  10.0.2.2 (10.0.2.2)  3.253 ms  3.110 ms  3.083 ms
+root@office1Server:/etc/netplan#
+```
+**office2Router**
+
+```
+
+vagrant@office2Router:~$ sudo -i
+root@office2Router:~#
+root@office2Router:~#
+root@office2Router:~# ping 8.8.8.8
+ping: connect: Network is unreachable
+root@office2Router:~#
+root@office2Router:~# cd /etc/netplan
+root@office2Router:/etc/netplan# ls
+50-vagrant.yaml  60-nat-static.yaml
+root@office2Router:/etc/netplan# ip r
+10.0.2.0/24 dev enp0s3 proto kernel scope link src 10.0.2.15
+192.168.1.0/25 dev enp0s9 proto kernel scope link src 192.168.1.1
+192.168.1.128/26 dev enp0s10 proto kernel scope link src 192.168.1.129
+192.168.1.192/26 dev enp0s16 proto kernel scope link src 192.168.1.193
+192.168.57.0/24 dev enp0s19 proto kernel scope link src 192.168.57.30
+192.168.255.4/30 dev enp0s8 proto kernel scope link src 192.168.255.6
+root@office2Router:/etc/netplan# nano 50-vagrant.yaml
+root@office2Router:/etc/netplan# netplan apply
+root@office2Router:/etc/netplan# ip r
+default via 192.168.255.5 dev enp0s8 proto static
+10.0.2.0/24 dev enp0s3 proto kernel scope link src 10.0.2.15
+192.168.1.0/25 dev enp0s9 proto kernel scope link src 192.168.1.1
+192.168.1.128/26 dev enp0s10 proto kernel scope link src 192.168.1.129
+192.168.1.192/26 dev enp0s16 proto kernel scope link src 192.168.1.193
+192.168.57.0/24 dev enp0s19 proto kernel scope link src 192.168.57.30
+192.168.255.4/30 dev enp0s8 proto kernel scope link src 192.168.255.6
+root@office2Router:/etc/netplan#
+root@office2Router:/etc/netplan# ping 8.8.8.8
+PING 8.8.8.8 (8.8.8.8) 56(84) bytes of data.
+64 bytes from 8.8.8.8: icmp_seq=1 ttl=60 time=53.2 ms
+64 bytes from 8.8.8.8: icmp_seq=2 ttl=60 time=51.6 ms
+^C
+--- 8.8.8.8 ping statistics ---
+2 packets transmitted, 2 received, 0% packet loss, time 1002ms
+rtt min/avg/max/mdev = 51.611/52.393/53.176/0.782 ms
+root@office2Router:/etc/netplan# cat 50-vagrant.yaml
+---
+network:
+  version: 2
+  renderer: networkd
+  ethernets:
+    enp0s8:
+      addresses:
+      - 192.168.255.6/30
+      routes:
+      - to: default
+        via: 192.168.255.5
+    enp0s9:
+      addresses:
+      - 192.168.1.1/25
+    enp0s10:
+      addresses:
+      - 192.168.1.129/26
+    enp0s16:
+      addresses:
+      - 192.168.1.193/26
+    enp0s19:
+      addresses:
+      - 192.168.57.30/24
+root@office2Router:/etc/netplan#
+
+vagrant@office2Router:/etc/netplan$ cat 50-vagrant.yaml
+---
+network:
+  version: 2
+  renderer: networkd
+  ethernets:
+    enp0s8:
+      addresses:
+      - 192.168.255.6/30
+      routes:
+      - to: default
+        via: 192.168.255.5
+    enp0s9:
+      addresses:
+      - 192.168.1.1/25
+    enp0s10:
+      addresses:
+      - 192.168.1.129/26
+    enp0s16:
+      addresses:
+      - 192.168.1.193/26
+    enp0s19:
+      addresses:
+      - 192.168.57.30/24
+vagrant@office2Router:/etc/netplan$ ping 192.168.1.2
+PING 192.168.1.2 (192.168.1.2) 56(84) bytes of data.
+64 bytes from 192.168.1.2: icmp_seq=1 ttl=64 time=0.347 ms
+64 bytes from 192.168.1.2: icmp_seq=2 ttl=64 time=0.317 ms
+^C
+--- 192.168.1.2 ping statistics ---
+2 packets transmitted, 2 received, 0% packet loss, time 1007ms
+rtt min/avg/max/mdev = 0.317/0.332/0.347/0.015 ms
+vagrant@office2Router:/etc/netplan$ sysctl net.ipv4.ip_forward
+net.ipv4.ip_forward = 0
+vagrant@office2Router:/etc/netplan$ echo "net.ipv4.conf.all.forwarding = 1" >> /etc/sysctl.conf
+-bash: /etc/sysctl.conf: Permission denied
+vagrant@office2Router:/etc/netplan$ sudo -i
+root@office2Router:~# echo "net.ipv4.conf.all.forwarding = 1" >> /etc/sysctl.conf
+root@office2Router:~# sysctl -p
+net.ipv4.conf.all.forwarding = 1
+root@office2Router:~#
+```
+
+**office2Server**
+
+```
+vagrant@office2Server:/etc/netplan$
+vagrant@office2Server:/etc/netplan$ sudo -i
+root@office2Server:~# cd /etc/netplan
+root@office2Server:/etc/netplan# ls
+50-vagrant.yaml  60-nat-static.yaml
+root@office2Server:/etc/netplan# nano 50-vagrant.yaml
+root@office2Server:/etc/netplan# netplan apply
+WARNING:root:Cannot call Open vSwitch: ovsdb-server.service is not running.
+root@office2Server:/etc/netplan# ip r
+default via 192.168.1.1 dev enp0s8 proto static
+10.0.2.0/24 dev enp0s3 proto kernel scope link src 10.0.2.15
+192.168.1.0/25 dev enp0s8 proto kernel scope link src 192.168.1.2
+192.168.57.0/24 dev enp0s19 proto kernel scope link src 192.168.57.31
+root@office2Server:/etc/netplan#
+root@office2Server:/etc/netplan#
+root@office2Server:/etc/netplan# ping 8.8.8.8
+PING 8.8.8.8 (8.8.8.8) 56(84) bytes of data.
+64 bytes from 8.8.8.8: icmp_seq=1 ttl=58 time=52.8 ms
+64 bytes from 8.8.8.8: icmp_seq=2 ttl=58 time=51.9 ms
+^C
+--- 8.8.8.8 ping statistics ---
+2 packets transmitted, 2 received, 0% packet loss, time 1001ms
+rtt min/avg/max/mdev = 51.938/52.388/52.838/0.450 ms
+root@office2Server:/etc/netplan#
+```
