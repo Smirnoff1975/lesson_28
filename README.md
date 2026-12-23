@@ -135,7 +135,7 @@ office2Server
 Для соединения office1Router c centralRouter 
 Для соединения office2Router c centralRouter 
 
-На основании этой схемы мы получаем готовый список серверов.
+На основании этой схемы мы получаем готовый список серверов с адресами.
 
 <table>
   <tr>
@@ -208,27 +208,41 @@ office2Server
     <td>centralServer</td>
     <td>192.168.0.2/28</td>
   </tr>
+  <tr>
+    <td rowspan=5>officelRouter</td>
+    <td>192.168.255.10/30</td>
+  </tr>
+  <tr>
+    <td>192.168.2.1/26</td>
+  </tr>
+  <tr>
+    <td>192.168.2.65/26</td>
+  </tr>
+  <tr>
+    <td>192.168.2.129/26</td>
+  </tr>
+  <tr>
+    <td>192.168.2.193/26</td>
+  </tr>
+  <tr>
+    <td>office1Server</td>
+    <td>192.168.2.130/26</td>
+  </tr>
+  <tr>
+    <td rowspan=4>office2Router</td>
+    <td>192.168.255.6/30</td>
+  </tr>
+  <tr>
+    <td>192.168.1.1/26</td>
+  </tr>
+  <tr>
+    <td>192.168.1.129/26</td>
+  </tr>
+  <tr>
+    <td>192.168.1.193/26</td>
+  </tr>
+  <tr>
+    <td>office2Server</td>
+    <td>192.168.1.2/26</td>
+  </tr>
 </table>
-
-
-
-
-office1Router
-192.168.255.10/30
-192.168.2.1/26
-192.168.2.65/26
-192.168.2.129/26
-192.168.2.193/26
-office1Server
-192.168.2.130/26
-office2Router
-192.168.255.6/30
-192.168.1.1/26
-192.168.1.129/26
-192.168.1.193/26
-office2Server
-192.168.1.2/26
-
-
-
-
