@@ -137,40 +137,6 @@ office2Server
 
 На основании этой схемы мы получаем готовый список серверов с адресами.
 
-<table>
-  <tr>
-    <td rowspan="2">Borg</td>
-    <td>бэкапы</td>
-  </tr>
-  <tr>
-    <td>prune, keep-политики</td>
-  </tr>
-  <tr>
-    <td>Netplan</td>
-    <td>сеть</td>
-  </tr>
-</table>
-
-<table border="1">
-  <tr>
-    <th rowspan="2" style="font-weight: bold;">Инструмент</th>
-    <th colspan="2" style="font-weight: bold;">Назначение</th>
-  </tr>
-  <tr>
-    <th>Резервное копирование</th>
-    <th>Сеть</th>
-  </tr>
-  <tr>
-    <td>Borg</td>
-    <td>backup, prune</td>
-    <td>—</td>
-  </tr>
-  <tr>
-    <td>Ansible</td>
-    <td>—</td>
-    <td>inventory, playbook</td>
-  </tr>
-</table>
 
 
 <table border="1">
