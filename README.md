@@ -277,6 +277,7 @@ root@inetRouter:/etc/netplan# shutdown -h now
 Хук с /etc/network/if-pre-up.d не получился, потому что netplan, по этому реализация через unit. Сразу не обратил внимание на имя целевого интерфейса (eth0) изменил его в конце.
 
 <img width="891" height="310" alt="image" src="https://github.com/user-attachments/assets/5a8672d2-3df9-4e76-b2ce-54a598e3851c" />
+
 ```
 vagrant@inetRouter:~$ sudo -i
 root@inetRouter:~# nano /etc/systemd/system/restore-iptables.service
@@ -375,6 +376,7 @@ network:
       - 192.168.57.10/24
 root@inetRouter:/etc/netplan# netplan apply
 ```
+
 Добавил маршрут не centralRouter, включил проброс транзитного трафика и заменил имя интерфейса в правиле iptables для NAT
 
 ```
@@ -1074,4 +1076,5 @@ PING 8.8.8.8 (8.8.8.8) 56(84) bytes of data.
 2 packets transmitted, 2 received, 0% packet loss, time 1001ms
 rtt min/avg/max/mdev = 51.938/52.388/52.838/0.450 ms
 root@office2Server:/etc/netplan#
+
 ```
