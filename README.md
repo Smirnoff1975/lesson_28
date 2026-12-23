@@ -266,6 +266,8 @@ office2Server
 ```
 
 **inetRouter**
+
+Итак. Подключаемся, проверяем, отключаем файервол.
 ```
 root@inetRouter:/etc/netplan#
 root@inetRouter:/etc/netplan#
@@ -304,22 +306,12 @@ root@inetRouter:/etc/netplan# nano /etc/network/if-pre-up.d/iptables
 root@inetRouter:/etc/netplan# chmod +x /etc/network/if-pre-up.d/iptables
 root@inetRouter:/etc/netplan#
 root@inetRouter:/etc/netplan#
-root@inetRouter:/etc/netplan#
-root@inetRouter:/etc/netplan#
-root@inetRouter:/etc/netplan#
-root@inetRouter:/etc/netplan#
-root@inetRouter:/etc/netplan#
-root@inetRouter:/etc/netplan#
-root@inetRouter:/etc/netplan#
-root@inetRouter:/etc/netplan#
-root@inetRouter:/etc/netplan#
-root@inetRouter:/etc/netplan#
-root@inetRouter:/etc/netplan#
-root@inetRouter:/etc/netplan#
-root@inetRouter:/etc/netplan#
 root@inetRouter:/etc/netplan# shutdown -h now
+```
+Хук с /etc/network/if-pre-up.d не получился, потому что netplan, по этому реализация через unit. Сразу не обратил внимание на имя целевого интерфейса (eth0) изменил его в конце.
 
-
+<img width="891" height="310" alt="image" src="https://github.com/user-attachments/assets/5a8672d2-3df9-4e76-b2ce-54a598e3851c" />
+```
 vagrant@inetRouter:~$ sudo -i
 root@inetRouter:~# nano /etc/systemd/system/restore-iptables.service
 root@inetRouter:~#
@@ -353,59 +345,7 @@ COMMIT
 COMMIT
 # Completed on Mon Dec 21 08:44:37 2026
 root@inetRouter:~#
-root@inetRouter:~#
-root@inetRouter:~#
-root@inetRouter:~#
-root@inetRouter:~#
-root@inetRouter:~#
-root@inetRouter:~#
 root@inetRouter:~# reboot
-
-
-
-
-
-Microsoft Windows [Version 10.0.19045.6456]
-(c) Корпорация Майкрософт (Microsoft Corporation). Все права защищены.
-
-E:\Vagrant\arcnet>vagrant ssh inetRouter
-Welcome to Ubuntu 22.04.2 LTS (GNU/Linux 5.15.0-71-generic x86_64)Welcome to Ubuntu 22.04.2 LTS (GNU/Linux 5.15.0-71-generic x86_64)
-
- * Documentation:  https://help.ubuntu.com
- * Management:     https://landscape.canonical.com
- * Support:        https://ubuntu.com/advantage
-
-  System information as of Tue Dec 22 18:27:29 UTC 2026
-
-  System load:              0.13623046875
-  Usage of /:               4.2% of 38.70GB
-  Memory usage:             27%
-  Swap usage:               0%
-  Processes:                97
-  Users logged in:          0
-  IPv4 address for enp0s19: 192.168.57.10
-  IPv4 address for enp0s3:  10.0.2.15
-  IPv6 address for enp0s3:  fd17:625c:f037:2:44:a4ff:fe14:4581
-  IPv4 address for enp0s8:  192.168.255.1
-
- * Canonical Workshop gives developers fast, composable, reproducible, and
-   secure developer environments that are perfect for agentic workflows.
-
-   https://ubuntu.com/workshop
-
-Expanded Security Maintenance for Applications is not enabled.
-
-0 updates can be applied immediately.
-
-Enable ESM Apps to receive additional future security updates.
-See https://ubuntu.com/esm or run: sudo pro status
-
-
-The list of available updates is more than a week old.
-To check for new updates run: sudo apt update
-New release '24.04.5 LTS' available.
-Run 'do-release-upgrade' to upgrade to it.
-
 
 Last login: Tue Dec 22 12:08:51 2026 from 10.0.2.2
 vagrant@inetRouter:~$ ping mail.ru
@@ -468,20 +408,10 @@ network:
       addresses:
       - 192.168.57.10/24
 root@inetRouter:/etc/netplan# netplan apply
-root@inetRouter:/etc/netplan#
-root@inetRouter:/etc/netplan#
-root@inetRouter:/etc/netplan#
-root@inetRouter:/etc/netplan# ip r
-default via 10.0.2.2 dev enp0s3 proto dhcp src 10.0.2.15 metric 100
-8.8.8.8 via 10.0.2.2 dev enp0s3 proto dhcp src 10.0.2.15 metric 100
-10.0.2.0/24 dev enp0s3 proto kernel scope link src 10.0.2.15 metric 100
-10.0.2.2 dev enp0s3 proto dhcp scope link src 10.0.2.15 metric 100
-192.168.0.0/16 via 192.168.255.2 dev enp0s8 proto static
-192.168.0.1 via 10.0.2.2 dev enp0s3 proto dhcp src 10.0.2.15 metric 100
-192.168.57.0/24 dev enp0s19 proto kernel scope link src 192.168.57.10
-192.168.255.0/30 dev enp0s8 proto kernel scope link src 192.168.255.1
-root@inetRouter:/etc/netplan#
-root@inetRouter:/etc/netplan#
+```
+Добавил маршрут не centralRouter, включил проброс транзитного трафика и заменил имя интерфейса в правиле iptables для NAT
+
+```
 root@inetRouter:/etc/netplan# ping 8.8.8.8
 PING 8.8.8.8 (8.8.8.8) 56(84) bytes of data.
 64 bytes from 8.8.8.8: icmp_seq=1 ttl=64 time=51.5 ms
@@ -492,15 +422,6 @@ PING 8.8.8.8 (8.8.8.8) 56(84) bytes of data.
 rtt min/avg/max/mdev = 51.154/51.325/51.496/0.171 ms
 root@inetRouter:/etc/netplan# sysctl net.ipv4.ip_forward
 net.ipv4.ip_forward = 1
-root@inetRouter:/etc/netplan# ping ya.ru
-PING ya.ru (5.255.255.242) 56(84) bytes of data.
-64 bytes from ya.ru (5.255.255.242): icmp_seq=1 ttl=64 time=18.8 ms
-^C
---- ya.ru ping statistics ---
-1 packets transmitted, 1 received, 0% packet loss, time 0ms
-rtt min/avg/max/mdev = 18.793/18.793/18.793/0.000 ms
-root@inetRouter:/etc/netplan#
-root@inetRouter:/etc/netplan#
 root@inetRouter:/etc/netplan#
 root@inetRouter:/etc/netplan# ls
 50-cloud-init.yaml  50-vagrant.yaml
@@ -518,51 +439,6 @@ network:
                 macaddress: 02:44:a4:14:45:81
             set-name: enp0s3
     version: 2
-
-root@inetRouter:/etc/netplan# iptables-save
-# Generated by iptables-save v1.8.7 on Tue Dec 22 19:43:15 2026
-*filter
-:INPUT ACCEPT [38179:52441590]
-:FORWARD ACCEPT [765:62172]
-:OUTPUT ACCEPT [6083:416229]
--A INPUT -p icmp -j ACCEPT
--A INPUT -i lo -j ACCEPT
--A INPUT -p tcp -m state --state NEW -m tcp --dport 22 -j ACCEPT
-COMMIT
-# Completed on Tue Dec 22 19:43:15 2026
-# Generated by iptables-save v1.8.7 on Tue Dec 22 19:43:15 2026
-*nat
-:PREROUTING ACCEPT [224:18596]
-:INPUT ACCEPT [119:7016]
-:OUTPUT ACCEPT [154:10878]
-:POSTROUTING ACCEPT [246:16518]
--A POSTROUTING ! -d 192.168.0.0/16 -o eth0 -j MASQUERADE
-COMMIT
-# Completed on Tue Dec 22 19:43:15 2026
-root@inetRouter:/etc/netplan# cat /etc/ip
-iproute2/            iptables_rules.ipv4
-root@inetRouter:/etc/netplan# cat /etc/ip
-iproute2/            iptables_rules.ipv4
-root@inetRouter:/etc/netplan# cat /etc/iptables_rules.ipv4
-# Generated by iptables-save v1.8.7 on Sat Oct 14 16:14:36 2023
-*filter
-:INPUT ACCEPT [90:8713]
-:FORWARD ACCEPT [0:0]
-:OUTPUT ACCEPT [54:7429]
--A INPUT -p icmp -j ACCEPT
--A INPUT -i lo -j ACCEPT
--A INPUT -p tcp -m state --state NEW -m tcp --dport 22 -j ACCEPT
-COMMIT
-# Completed on Sat Oct 14 16:14:36 2023
-# Generated by iptables-save v1.8.7 on Sat Oct 14 16:14:36 2023
-*nat
-:PREROUTING ACCEPT [1:44]
-:INPUT ACCEPT [1:44]
-:OUTPUT ACCEPT [0:0]
-:POSTROUTING ACCEPT [0:0]
--A POSTROUTING ! -d 192.168.0.0/16 -o eth0 -j MASQUERADE
-COMMIT
-# Completed on Sat Oct 14 16:14:36 2023
 
 root@inetRouter:/etc/netplan# nano /etc/iptables_rules.ipv4
 root@inetRouter:/etc/netplan# /sbin/iptables-restore < /etc/iptables_rules.ipv4
